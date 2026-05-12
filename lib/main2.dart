@@ -2,6 +2,7 @@
 import 'package:aula23/ConsultaCep.dart';
 import 'package:aula23/Endereco.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 void main(){
   runApp(const MeuApp());
@@ -19,6 +20,33 @@ class MeuApp extends StatelessWidget{
       ),
       home: const MinhaHomePage(title: "Consultando ceps"),
       );
+  }
+}
+
+class FormatadorCep extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String digits =
+        newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    if (digits.length > 5) {
+      digits =
+          '${digits.substring(0, 5)}-${digits.substring(5)}';
+    }
+
+    return TextEditingValue(
+      text: digits,
+      selection: TextSelection.collapsed(
+        offset: digits.length,
+      ),
+    );
   }
 }
 
@@ -101,6 +129,7 @@ class _MinhaHomePageState
             TextField(
               controller: cepController,
               keyboardType: TextInputType.number,
+              inputFormatters: [FormatadorCep()],
               decoration: const InputDecoration(
                 labelText: 'Digite o CEP',
                 border: OutlineInputBorder(),
