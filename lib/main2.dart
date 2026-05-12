@@ -1,4 +1,6 @@
 
+import 'package:aula23/ConsultaCep.dart';
+import 'package:aula23/Endereco.dart';
 import 'package:flutter/material.dart';
 
 void main(){
@@ -11,53 +13,153 @@ class MeuApp extends StatelessWidget{
   @override
   Widget build(BuildContext context){
     return MaterialApp(
-      title: "Titulo",
-      home: const MinhaHomePage(title: "Testando"),
+      title: "Consulta CEP",
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)
+      ),
+      home: const MinhaHomePage(title: "Consultando ceps"),
       );
-
   }
 }
 
-class MinhaHomePage extends StatefulWidget{
-  const MinhaHomePage({super.key, required this.title});
+class MinhaHomePage extends StatefulWidget {
+
+  const MinhaHomePage({
+    super.key,
+    required this.title,
+  });
 
   final String title;
 
   @override
-  State<MinhaHomePage> createState() => _MinhaHomePageState();
-
+  State<MinhaHomePage> createState() =>
+      _MinhaHomePageState();
 }
 
-class _MinhaHomePageState extends State<MinhaHomePage>{
-  int _counter = 0;
+class _MinhaHomePageState
+    extends State<MinhaHomePage> {
 
-  void incrementar(){
+  final TextEditingController cepController =
+      TextEditingController();
+
+  Endereco? endereco;
+  bool loading = false;
+  String erro = '';
+  Future<void> consultarCep() async {
+
     setState(() {
-      _counter++;
+      loading = true;
+      erro = '';
     });
+
+    try {
+
+      final resultado =
+          await ConsultaCep.fetchCep(
+        cepController.text,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        endereco = resultado;
+      });
+
+    } catch (e) {
+
+      setState(() {
+        erro = e.toString();
+      });
+
+    } finally {
+
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
+    }
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
+
     return Scaffold(
+
       appBar: AppBar(
         title: Text(widget.title),
       ),
-      body: Center(
+
+      body: Padding(
+
+        padding: const EdgeInsets.all(16),
+
         child: Column(
-          mainAxisAlignment: .center,
+
           children: [
-            const Text("Quantidade de clicks:"),
-            Text('$_counter')
+
+            TextField(
+              controller: cepController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Digite o CEP',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            ElevatedButton(
+              onPressed: consultarCep,
+              child: const Text('Buscar CEP'),
+            ),
+
+            const SizedBox(height: 20),
+
+            if (loading)
+              const CircularProgressIndicator(),
+
+            if (erro.isNotEmpty)
+              Text(
+                erro,
+                style: const TextStyle(
+                  color: Colors.red,
+                ),
+              ),
+
+            if (endereco != null)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        title: Text (endereco!.logradouro),
+                        subtitle: const Text("Logradouro"),
+                      ),
+
+                      ListTile(
+                        title: Text (endereco!.bairro),
+                        subtitle: const Text("Bairro"),
+                      ),
+
+                      ListTile(
+                        title: Text (endereco!.localidade),
+                        subtitle: const Text("Localidade"),
+                      ),
+
+                      ListTile(
+                        title: Text (endereco!.uf),
+                        subtitle: const Text("UF"),
+                      ),
+
+                    ],
+                  ),
+                ),
+              ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: incrementar,
-        child: const Icon(Icons.add), 
-        ),
     );
   }
-
-
 }

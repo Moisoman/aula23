@@ -73,7 +73,6 @@ class MinhaHomePage extends StatefulWidget{
 }
 
 class _MinhaHomePageState extends State<MinhaHomePage>{
-  //int _counter = 0;
   String texto = "Consultar";
   String inputUsuario = "";
   final TextEditingController inputController = TextEditingController();
