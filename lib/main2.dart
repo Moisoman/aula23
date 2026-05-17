@@ -112,6 +112,17 @@ class _MinhaHomePageState
   @override
   Widget build(BuildContext context) {
 
+    String mascararCep(String cep) {
+    String digits = cep.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digits.length != 8) {
+      return cep;
+    }
+    String valorDecorado = 'XXXXXXXX';
+
+    return valorDecorado;
+  }
+
     return Scaffold(
 
       appBar: AppBar(
@@ -162,6 +173,11 @@ class _MinhaHomePageState
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
+                      ListTile(
+                        title: Text (mascararCep(endereco!.cep)),
+                        subtitle: const Text("CEP"),
+                      ),
+                      
                       ListTile(
                         title: Text (endereco!.logradouro),
                         subtitle: const Text("Logradouro"),

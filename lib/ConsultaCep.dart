@@ -8,9 +8,11 @@ class ConsultaCep {
     print("Processando");
     await Future.delayed(const Duration(seconds: 5));
 
+    final cepSemMascara = cep.replaceAll(RegExp(r'[^0-9]'), '');
+
     final client = HttpClient();
     final req = await client.getUrl(
-      Uri.parse('https://viacep.com.br/ws/$cep/json/'),
+      Uri.parse('https://viacep.com.br/ws/$cepSemMascara/json/'),
     );
 
     final response = await req.close();
@@ -29,27 +31,3 @@ class ConsultaCep {
     return Endereco.fromJson(data);
   }
 }
-
-// Future<Endereco> buscarCep(String cep) async{
-
-//   try {
-//     final url = Uri.parse('https://viacep.com.br/ws/$cep/json/');
-
-//     final response = await http.get(url);
-
-//     if (response.statusCode == 200) {
-//       final Map<String, dynamic> json =
-//           jsonDecode(response.body);
-
-//       if (json.containsKey('erro')) {
-//         return null;
-//       }
-
-//       return Endereco.fromJson(json);
-//     }
-//   } catch (e) {
-//     print('Erro: $e');
-//   }
-
-//   return null;
-// }

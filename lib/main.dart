@@ -166,8 +166,8 @@ class CardNome extends StatelessWidget{
       ),
       child: Row(
         children: [
-          Text(this.nome),
-          Text(this.idade.toString())
+          Text(nome),
+          Text(idade.toString())
         ],
       ),
     );
